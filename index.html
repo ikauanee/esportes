@@ -310,7 +310,7 @@
     display:flex; gap:10px; margin-top:16px;
   }
 
-  /* --- Print only the ticket --- */
+  /* --- PRINT: Only the ticket --- */
   @media print {
     body * {
       visibility: hidden !important;
@@ -323,20 +323,29 @@
       left: 0 !important;
       top: 0 !important;
       width: 100% !important;
+      height: 100% !important;
       margin: 0 !important;
-      padding: 20px !important;
-      background: var(--paper) !important;
+      padding: 40px !important;
+      background: white !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      z-index: 9999 !important;
     }
     .ticket {
+      max-width: 700px !important;
+      width: 100% !important;
       box-shadow: none !important;
-      max-width: 700px;
-      margin: 0 auto;
+      border: 1px solid #ddd !important;
     }
     .ticket-actions, .ticket-actions * {
       display: none !important;
     }
     .stamp {
       display: none !important;
+    }
+    .ticket-stub::before, .ticket-stub::after {
+      background: white !important;
     }
   }
 
@@ -579,7 +588,12 @@ SPORTS.forEach((sport, i) => {
         </div>
       `;
       ticketSlot.classList.add('show');
-      ticketSlot.querySelector('button[data-action="print"]').addEventListener('click', () => window.print());
+      
+      // Função de impressão melhorada
+      ticketSlot.querySelector('button[data-action="print"]').addEventListener('click', function() {
+        window.print();
+      });
+      
       ticketSlot.scrollIntoView({behavior:'smooth', block:'nearest'});
     });
   }
