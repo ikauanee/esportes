@@ -1,597 +1,576 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Temporada a Dois — Agenda Esportiva</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --bg: #0e1a2b;
-    --bg-soft: #142münchen;
-    --panel: #16263c;
-    --panel-2: #1c3049;
-    --line: rgba(255,255,255,0.10);
-    --line-strong: rgba(255,255,255,0.22);
-    --paper: #f2ecd9;
-    --paper-shadow: #d9d0b4;
-    --ink: #1a2233;
-    --gold: #cfa030;
-    --gold-soft: #8a6f2c;
-    --red: #b23b30;
-    --green: #4c8863;
-    --muted: #8b98ac;
-    --text: #eef1f6;
-  }
-
-  *{ box-sizing:border-box; }
-  html,body{ margin:0; padding:0; }
-  body{
-    background:
-      radial-gradient(1200px 600px at 15% -10%, #17283f 0%, transparent 60%),
-      radial-gradient(1000px 500px at 110% 10%, #12233a 0%, transparent 55%),
-      var(--bg);
-    color: var(--text);
-    font-family: 'Inter', sans-serif;
-    -webkit-font-smoothing: antialiased;
-    min-height: 100vh;
-  }
-
-  .wrap{ max-width: 880px; margin: 0 auto; padding: 64px 24px 120px; }
-
-  /* ---------- HEADER ---------- */
-  header{ margin-bottom: 56px; }
-  .eyebrow{
-    font-family:'Space Mono', monospace;
-    letter-spacing: .28em;
-    text-transform: uppercase;
-    color: var(--gold);
-    font-size: 12px;
-    display:flex; align-items:center; gap:10px;
-  }
-  .eyebrow::before{
-    content:''; width:26px; height:1px; background: var(--gold-soft);
-  }
-  h1{
-    font-family:'Anton', sans-serif;
-    font-weight: 400;
-    text-transform: uppercase;
-    font-size: clamp(38px, 7vw, 64px);
-    line-height: 0.98;
-    letter-spacing: .01em;
-    margin: 14px 0 18px;
-  }
-  h1 span{ color: var(--gold); }
-  .sub{
-    color: var(--muted);
-    font-size: 16px;
-    line-height: 1.6;
-    max-width: 560px;
-  }
-  .sub b{ color: var(--text); font-weight:600; }
-
-  .season-meta{
-    display:flex; gap: 28px; margin-top: 28px; flex-wrap: wrap;
-    font-family:'Space Mono', monospace; font-size: 12px; color: var(--muted);
-  }
-  .season-meta div{ display:flex; flex-direction:column; gap:4px; }
-  .season-meta span{ color: var(--text); font-size:15px; font-family:'Inter'; font-weight:700; }
-
-  /* ---------- SCHEDULE LIST ---------- */
-  .schedule{
-    border-top: 1px solid var(--line);
-  }
-  .row{
-    display:grid;
-    grid-template-columns: 44px 48px 1fr auto auto;
-    align-items:center;
-    gap: 18px;
-    padding: 20px 6px;
-    border-bottom: 1px solid var(--line);
-    transition: background .2s ease;
-  }
-  .row:hover{ background: rgba(255,255,255,0.02); }
-
-  .num{
-    font-family:'Space Mono', monospace;
-    color: var(--muted);
-    font-size: 13px;
-  }
-  .badge{
-    width:48px; height:48px; border-radius:50%;
-    background: var(--panel-2);
-    border: 1px solid var(--line-strong);
-    display:flex; align-items:center; justify-content:center;
-    flex-shrink:0;
-  }
-  .row.available .badge{ border-color: var(--gold); background: rgba(207,160,48,0.12); }
-  .badge svg{ width:24px; height:24px; fill: var(--muted); }
-  .row.available .badge svg{ fill: var(--gold); }
-
-  .info .name{ font-weight:700; font-size:17px; }
-  .info .note{ color: var(--muted); font-size:13px; margin-top:2px; }
-
-  .pill{
-    font-family:'Space Mono', monospace;
-    font-size:10.5px;
-    letter-spacing:.08em;
-    text-transform:uppercase;
-    padding: 5px 10px;
-    border-radius: 20px;
-    white-space:nowrap;
-    border:1px solid transparent;
-  }
-  .pill.on{ color: var(--green); border-color: rgba(76,136,99,.5); background: rgba(76,136,99,.12); }
-  .pill.off{ color: var(--muted); border-color: var(--line-strong); }
-
-  button.cta{
-    font-family:'Inter'; font-weight:700; font-size: 13px;
-    padding: 10px 16px;
-    border-radius: 8px;
-    border: 1px solid var(--gold);
-    background: var(--gold);
-    color: #1a1204;
-    cursor:pointer;
-    white-space:nowrap;
-    transition: transform .15s ease, box-shadow .15s ease;
-  }
-  button.cta:hover{ transform: translateY(-1px); box-shadow: 0 6px 18px rgba(207,160,48,.25); }
-  button.cta.ghost{
-    background: transparent; color: var(--muted); border-color: var(--line-strong);
-  }
-  button.cta.ghost:hover{ box-shadow:none; transform:none; border-color: var(--muted); color: var(--text); }
-
-  @media (max-width: 640px){
-    .row{ grid-template-columns: 30px 40px 1fr; row-gap:10px; }
-    .row .pill{ grid-column: 2 / 3; justify-self:start; }
-    .row button.cta{ grid-column: 1 / -1; width:100%; margin-top:4px; }
-  }
-
-  /* ---------- SOON MESSAGE ---------- */
-  .soon-msg{
-    grid-column: 1 / -1;
-    font-size: 13px; color: var(--muted);
-    background: var(--panel);
-    border: 1px dashed var(--line-strong);
-    border-radius: 8px;
-    padding: 10px 14px;
-    margin-top: 4px;
-    display:none;
-  }
-  .soon-msg.show{ display:block; animation: fadeIn .25s ease; }
-
-  @keyframes fadeIn{ from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:translateY(0);} }
-
-  /* ---------- BOOKING PANEL ---------- */
-  .booking{
-    grid-column: 1 / -1;
-    background: var(--panel);
-    border: 1px solid var(--line-strong);
-    border-radius: 12px;
-    padding: 22px;
-    margin-top: 10px;
-    display:none;
-  }
-  .booking.show{ display:block; animation: fadeIn .3s ease; }
-
-  .booking h3{
-    font-family:'Anton'; font-weight:400; text-transform:uppercase;
-    font-size: 22px; margin: 0 0 4px; letter-spacing:.01em;
-  }
-  .booking .loc{ color: var(--muted); font-size: 13px; margin-bottom:18px; line-height:1.5; }
-
-  .dress{
-    background: rgba(255,255,255,0.03);
-    border-left: 3px solid var(--gold);
-    padding: 14px 16px;
-    border-radius: 6px;
-    margin-bottom: 20px;
-  }
-  .dress-title{ font-weight:700; font-size:13px; margin-bottom:8px; }
-  .dress ul{ margin:0; padding-left:18px; color: var(--muted); font-size:13.5px; line-height:1.8; }
-  .dress ul li::marker{ color: var(--gold); }
-
-  /* ---------- TICKET ---------- */
-  .ticket-slot{
-    grid-column: 1 / -1;
-    margin-top: 18px;
-    display:none;
-  }
-  .ticket-slot.show{ display:block; animation: fadeIn .4s ease; }
-
-  .ticket{
-    display:flex;
-    background: var(--paper);
-    color: var(--ink);
-    border-radius: 6px;
-    overflow:hidden;
-    box-shadow: 0 20px 45px rgba(0,0,0,0.45);
-    position:relative;
-  }
-  .ticket-main{
-    flex:1;
-    padding: 30px 32px;
-    position:relative;
-    overflow:hidden;
-  }
-  .ticket-main::before{
-    content:'';
-    position:absolute; inset:0;
-    background-image: repeating-linear-gradient(0deg, rgba(0,0,0,0.02) 0px, rgba(0,0,0,0.02) 1px, transparent 1px, transparent 3px);
-    pointer-events:none;
-  }
-  .t-eyebrow{
-    font-family:'Space Mono'; font-size:11px; letter-spacing:.22em; text-transform:uppercase;
-    color: var(--gold-soft);
-  }
-  .t-title{
-    font-family:'Anton'; font-weight:400; text-transform:uppercase;
-    font-size: 34px; margin: 6px 0 18px; letter-spacing:.01em;
-  }
-  .t-grid{
-    display:grid; grid-template-columns: 1fr 1fr; gap: 16px 24px;
-    margin-bottom: 20px;
-  }
-  .t-item span{
-    display:block; font-family:'Space Mono'; font-size:10px; text-transform:uppercase;
-    letter-spacing:.1em; color: var(--gold-soft); margin-bottom:4px;
-  }
-  .t-item b{ font-size:15px; font-weight:700; line-height:1.35; display:block; }
-  .t-item.full{ grid-column: 1 / -1; }
-
-  .t-number{
-    font-family:'Space Mono'; font-size:12px; color: var(--gold-soft);
-    letter-spacing:.05em;
-  }
-
-  .stamp{
-    position:absolute; top: 26px; right: 34px;
-    border: 3px solid var(--red);
-    color: var(--red);
-    font-family:'Anton'; font-weight:400;
-    font-size: 14px; letter-spacing:.12em;
-    padding: 6px 12px; border-radius:6px;
-    transform: rotate(9deg);
-    opacity: .82;
-    mix-blend-mode: multiply;
-  }
-
-  .ticket-stub{
-    width: 130px;
-    flex-shrink:0;
-    border-left: 2px dashed rgba(26,34,51,0.35);
-    padding: 22px 14px;
-    display:flex; flex-direction:column; align-items:center; justify-content:space-between;
-    background: rgba(0,0,0,0.035);
-    position:relative;
-  }
-  .ticket-stub::before, .ticket-stub::after{
-    content:''; position:absolute; left:-11px; width:22px; height:22px; border-radius:50%;
-    background: var(--panel);
-  }
-  .ticket-stub::before{ top:-11px; }
-  .ticket-stub::after{ bottom:-11px; }
-
-  .stub-label{
-    font-family:'Anton'; font-weight:400; text-transform:uppercase;
-    writing-mode: vertical-rl; transform: rotate(180deg);
-    font-size:15px; letter-spacing:.15em; color: var(--ink);
-  }
-  .barcode{
-    width:100%; height:46px;
-    background-image: repeating-linear-gradient(90deg,
-      #1a2233 0px, #1a2233 2px, transparent 2px, transparent 4px,
-      #1a2233 4px, #1a2233 5px, transparent 5px, transparent 9px,
-      #1a2233 9px, #1a2233 12px, transparent 12px, transparent 14px,
-      #1a2233 14px, #1a2233 15px, transparent 15px, transparent 19px,
-      #1a2233 19px, #1a2233 22px, transparent 22px, transparent 24px
-    );
-    background-size: 24px 100%;
-  }
-  .stub-code{ font-family:'Space Mono'; font-size:9px; color: var(--ink); letter-spacing:.05em; }
-
-  .ticket-actions{
-    display:flex; gap:10px; margin-top:16px;
-  }
-
-  /* --- PRINT: Only the ticket --- */
-  @media print {
-    body * {
-      visibility: hidden !important;
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>Nossa Agenda · Esportes da Semana</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
     }
-    .ticket-slot.show, .ticket-slot.show * {
-      visibility: visible !important;
-    }
-    .ticket-slot.show {
-      position: fixed !important;
-      left: 0 !important;
-      top: 0 !important;
-      width: 100% !important;
-      height: 100% !important;
-      margin: 0 !important;
-      padding: 40px !important;
-      background: white !important;
-      display: flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      z-index: 9999 !important;
-    }
-    .ticket {
-      max-width: 700px !important;
-      width: 100% !important;
-      box-shadow: none !important;
-      border: 1px solid #ddd !important;
-    }
-    .ticket-actions, .ticket-actions * {
-      display: none !important;
-    }
-    .stamp {
-      display: none !important;
-    }
-    .ticket-stub::before, .ticket-stub::after {
-      background: white !important;
-    }
-  }
 
-  @media (max-width: 560px){
-    .ticket{ flex-direction:column; }
-    .ticket-stub{ width:100%; flex-direction:row; border-left:none; border-top: 2px dashed rgba(26,34,51,0.35); }
-    .ticket-stub::before, .ticket-stub::after{ left:auto; top:-11px; }
-    .ticket-stub::before{ left:-11px; }
-    .ticket-stub::after{ right:-11px; left:auto; }
-    .stub-label{ writing-mode: horizontal-tb; transform:none; }
-    .barcode{ width:60%; height:36px; }
-    .t-grid{ grid-template-columns: 1fr; }
-  }
+    body {
+      background: #f4f8fc;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.2rem;
+      position: relative;
+      overflow-x: hidden;
+    }
 
-  footer{
-    margin-top: 70px;
-    padding-top: 24px;
-    border-top: 1px solid var(--line);
-    color: var(--muted);
-    font-size: 12.5px;
-    font-family:'Space Mono', monospace;
-    display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;
-  }
-</style>
+    body::before {
+      content: "";
+      position: fixed;
+      top: -20%;
+      right: -10%;
+      width: 70%;
+      height: 70%;
+      background: radial-gradient(circle at 30% 40%, rgba(180, 210, 235, 0.15) 0%, transparent 70%);
+      border-radius: 50%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      bottom: -15%;
+      left: -5%;
+      width: 60%;
+      height: 60%;
+      background: radial-gradient(circle at 70% 60%, rgba(140, 180, 210, 0.12) 0%, transparent 70%);
+      border-radius: 50%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .main-wrapper {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 850px;
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(25px);
+      -webkit-backdrop-filter: blur(25px);
+      border-radius: 3.5rem;
+      padding: 2.8rem 2.5rem;
+      box-shadow: 0 30px 55px rgba(30, 60, 100, 0.1), 0 10px 25px rgba(0, 0, 0, 0.04);
+      border: 1px solid rgba(200, 215, 230, 0.6);
+    }
+
+    .header-section {
+      margin-bottom: 2.8rem;
+      text-align: left;
+      border-left: 6px solid #5b8db8;
+      padding-left: 1.8rem;
+    }
+
+    .main-title {
+      font-family: 'Playfair Display', 'Cormorant Garamond', serif;
+      font-size: 3.6rem;
+      font-weight: 600;
+      letter-spacing: -0.5px;
+      color: #1e3b5a;
+      line-height: 1.1;
+      margin-bottom: 0.4rem;
+    }
+
+    .main-title .highlight {
+      color: #3a719b;
+      font-style: italic;
+      font-weight: 500;
+    }
+
+    .subtitle {
+      font-family: 'Inter', sans-serif;
+      font-weight: 300;
+      font-size: 1.25rem;
+      color: #5b7d9e;
+      margin-top: 0.3rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      letter-spacing: 0.2px;
+    }
+
+    .subtitle i {
+      font-style: italic;
+      color: #4b85b0;
+    }
+
+    .sports-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      margin: 1.8rem 0 1.2rem;
+    }
+
+    .sport-card {
+      background: linear-gradient(105deg, #f8fcff 0%, #f2f7fc 100%);
+      border-radius: 2rem;
+      padding: 1.4rem 1.8rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 8px 18px rgba(40, 80, 130, 0.06);
+      border: 1px solid #d4e2f0;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sport-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 6px;
+      height: 100%;
+      background: #5b8db8;
+      border-radius: 2rem 0 0 2rem;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .sport-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 28px rgba(30, 70, 120, 0.12);
+      border-color: #8db4d0;
+      background: #ffffff;
+    }
+
+    .sport-card:hover::after {
+      opacity: 1;
+    }
+
+    .sport-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .sport-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.9rem;
+      font-weight: 600;
+      color: #1e3a55;
+      letter-spacing: -0.3px;
+      text-transform: lowercase;
+    }
+
+    .sport-name::first-letter {
+      text-transform: uppercase;
+    }
+
+    .status-badge {
+      font-size: 0.8rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      background: #dce9f5;
+      color: #254e6b;
+      padding: 0.3rem 1rem;
+      border-radius: 30px;
+      width: fit-content;
+    }
+
+    .btn-ticket {
+      background: #eef4fa;
+      border: 1.5px solid #b2cbdf;
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      font-size: 0.9rem;
+      padding: 0.8rem 1.8rem;
+      border-radius: 3rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: #1e405e;
+      transition: all 0.25s;
+      letter-spacing: 0.3px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.02);
+      white-space: nowrap;
+      backdrop-filter: blur(4px);
+    }
+
+    .btn-ticket:hover:not(:disabled) {
+      background: #c7ddf2;
+      border-color: #5c8eb3;
+      color: #0f2d44;
+      box-shadow: 0 10px 16px rgba(40, 100, 160, 0.15);
+      transform: scale(1.02);
+    }
+
+    .btn-ticket.disabled,
+    .btn-ticket:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      background: #eef3f8;
+      border-color: #ccd9e6;
+      color: #687e94;
+      box-shadow: none;
+      font-style: italic;
+      font-weight: 400;
+    }
+
+    .footer-message {
+      margin-top: 2.5rem;
+      text-align: right;
+      font-family: 'Inter', sans-serif;
+      font-weight: 300;
+      color: #7b9bb5;
+      font-size: 0.9rem;
+      border-top: 1px dashed #bfd4e8;
+      padding-top: 1.5rem;
+      letter-spacing: 0.3px;
+    }
+
+    /* Modal ingresso */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(15, 30, 50, 0.5);
+      backdrop-filter: blur(14px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      visibility: hidden;
+      opacity: 0;
+      transition: 0.3s ease;
+    }
+
+    .modal-overlay.active {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    .ticket-card {
+      background: #f6fafd;
+      max-width: 420px;
+      width: 92%;
+      border-radius: 2.8rem;
+      padding: 2.2rem 2rem;
+      box-shadow: 0 40px 60px rgba(20, 45, 75, 0.3);
+      border: 2px solid #9bb7d4;
+      background: linear-gradient(150deg, #f2f8fd 0%, #e8f0f8 100%);
+      position: relative;
+      transform: scale(0.9);
+      transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.4, 1);
+      font-family: 'Inter', 'Quicksand', sans-serif;
+      color: #1a3349;
+    }
+
+    .active .ticket-card {
+      transform: scale(1);
+    }
+
+    .ticket-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px dashed #a5c1da;
+      padding-bottom: 1rem;
+      margin-bottom: 1.3rem;
+      font-family: 'Playfair Display', serif;
+    }
+
+    .ticket-header .event-name {
+      font-size: 2rem;
+      font-weight: 600;
+      color: #1e405e;
+    }
+
+    .close-ticket {
+      background: none;
+      border: none;
+      font-size: 2.2rem;
+      cursor: pointer;
+      color: #6b8aaa;
+      line-height: 1;
+      transition: 0.2s;
+      padding: 0 0.3rem;
+    }
+
+    .close-ticket:hover {
+      color: #122d44;
+      transform: rotate(90deg);
+    }
+
+    .ticket-detail {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      margin: 1.2rem 0;
+    }
+
+    .detail-row {
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+      border-bottom: 1px dotted #bed2e6;
+      padding-bottom: 0.5rem;
+    }
+
+    .detail-label {
+      font-weight: 600;
+      min-width: 60px;
+      color: #3c6688;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+    }
+
+    .detail-value {
+      font-weight: 500;
+      color: #142b3d;
+    }
+
+    .dresscode-box {
+      background: #e6f0f9;
+      border-radius: 1.5rem;
+      padding: 1.2rem 1.3rem;
+      margin-top: 1.6rem;
+      font-size: 0.85rem;
+      line-height: 1.6;
+      border: 1px solid #b6cee4;
+      color: #1e3347;
+      display: none; /* escondido por padrão */
+    }
+
+    .dresscode-box.visible {
+      display: block;
+    }
+
+    .dresscode-box strong {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-size: 0.9rem;
+      color: #1f4868;
+      letter-spacing: 0.3px;
+    }
+
+    @media (max-width: 550px) {
+      .main-wrapper {
+        padding: 2rem 1.5rem;
+      }
+      .sport-card {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+      }
+      .btn-ticket {
+        width: 100%;
+        justify-content: center;
+      }
+      .main-title {
+        font-size: 2.8rem;
+      }
+    }
+  </style>
 </head>
 <body>
-
-<div class="wrap">
-
-  <header>
-    <div class="eyebrow">Temporada 2026</div>
-    <h1>Um esporte<br><span>por semana.</span></h1>
-    <p class="sub">Nosso combinado: <b>pelo menos uma modalidade nova por semana, a dois.</b> Abaixo está o calendário completo da temporada — conforme cada data for fechada, o ingresso libera aqui.</p>
-    <div class="season-meta">
-      <div>Modalidades <span id="totalCount">09</span></div>
-      <div>Confirmadas <span id="confirmedCount">03</span></div>
-      <div>Em aberto <span id="soonCount">06</span></div>
-    </div>
-  </header>
-
-  <div class="schedule" id="schedule"></div>
-
-  <footer>
-    <span>Temporada a Dois — calendário esportivo</span>
-    <span id="clockYear"></span>
-  </footer>
-
-</div>
-
-<script>
-const FIXED_DATE = '2026-07-17';
-
-const SPORTS = [
-  {
-    id: 'pilates',
-    name: 'Pilates',
-    icon: 'pilates',
-    available: true,
-    time: '20:00 às 21:00',
-    place: 'Studio Pilates Bárbara Accioly',
-    address: 'Av. Bernardo Vieira de Melo, 2552 - Piedade, Jaboatão dos Guararapes - PE, 54420-010',
-    dressCode: [
-      'Roupa confortável e flexível (leggings, top, camiseta)',
-      'Meias de pilates (antiderrapantes) ou descalço',
-      'Cabelo preso para maior conforto',
-      'Evitar bijuterias e acessórios',
-      'Levar garrafa de água'
-    ]
-  },
-  {
-    id: 'beach-tenis',
-    name: 'Beach Tênis',
-    icon: 'beach-tenis',
-    available: true,
-    time: '19:00 às 20:00',
-    place: 'Arena Zure',
-    address: 'Rua Coronel Waldemar Basgal, 153 - Piedade, Jaboatão dos Guararapes - PE, 54400-170',
-    dressCode: [
-      'Traje esportivo confortável',
-      'Tênis específico para quadra de areia ou tênis de corrida',
-      'Roupas leves e respiráveis',
-      'Protetor solar',
-      'Garrafa de água'
-    ]
-  },
-  {
-    id: 'jiujitsu',
-    name: 'Jiu-Jitsu',
-    icon: 'jiujitsu',
-    available: true,
-    time: '20:00 às 22:00',
-    place: 'Gracie Barra Piedade',
-    address: 'Av. Bernardo Vieira de Melo, 3500 - Piedade, Jaboatão dos Guararapes - PE, 54420-010',
-    dressCode: [
-      'Kimono fornecido no local',
-      'Por baixo: top esportivo/camiseta justa e shorts justos',
-      'Sem bijuterias (brincos, anéis, relógios)',
-      'Unhas cortadas',
-      'Cabelo preso',
-      'Tênis ou chinelo até o tatame (descalço só em cima dele)'
-    ]
-  },
-  {
-    id: 'boxe',
-    name: 'Boxe',
-    icon: 'boxe',
-    available: false
-  },
-  {
-    id: 'skate',
-    name: 'Skate',
-    icon: 'skate',
-    available: false
-  },
-  {
-    id: 'patinacao',
-    name: 'Patinação no Gelo',
-    icon: 'patinacao',
-    available: false
-  },
-  {
-    id: 'canoagem',
-    name: 'Canoagem',
-    icon: 'canoagem',
-    available: false
-  },
-  {
-    id: 'volei',
-    name: 'Vôlei',
-    icon: 'volei',
-    available: false
-  },
-  {
-    id: 'basquete',
-    name: 'Basquete',
-    icon: 'basquete',
-    available: false
-  },
-];
-
-const ICONS = {
-  pilates: `<path d="M50 14a8 8 0 110 16 8 8 0 010-16zM40 38c-2 8 0 16 4 22l-8 20a4 4 0 007.5 2.8l7-17.6c3 2.4 6.3 3.8 9.5 3.8s6.5-1.4 9.5-3.8l7 17.6A4 4 0 0084 80l-8-20c4-6 6-14 4-22-3-4-30-4-40 0z"/>`,
-  'beach-tenis': `<path d="M50 12a20 20 0 100 40 20 20 0 000-40zm0 8a12 12 0 110 24 12 12 0 010-24z M64 50l20 32-6 6-28-20z"/>`,
-  jiujitsu: `<circle cx="50" cy="26" r="10"/><path d="M30 46c8-6 32-6 40 0l4 34c0 4-4 6-7 4l-13-16-13 16c-3 2-7 0-7-4z"/><path d="M38 58l-6 22a3 3 0 005.8 1.6l5-17zM62 58l6 22a3 3 0 01-5.8 1.6l-5-17z"/>`,
-  boxe: `<path d="M34 42a12 12 0 0124 0v6h4a10 10 0 0110 10v8c0 12-8 20-20 20s-20-8-20-20V52a10 10 0 0110-10h-8v-6a12 12 0 0112-12 12 12 0 0112 12" transform="translate(2,4) scale(0.95)"/>`,
-  skate: `<rect x="16" y="44" width="68" height="10" rx="5"/><circle cx="30" cy="62" r="7"/><circle cx="70" cy="62" r="7"/><path d="M20 44l6-12h48l6 12z"/>`,
-  patinacao: `<circle cx="50" cy="22" r="9"/><path d="M38 40c8-4 16-4 24 0l6 26-9 3-7-16-7 16-9-3z"/><path d="M22 78h30l-4-10H30zM48 78h30l-6-10H54z"/>`,
-  canoagem: `<path d="M10 58c14 10 66 10 80 0-10 14-70 14-80 0z"/><path d="M20 20l60 60" stroke="currentColor" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M14 18l14 8-8 14z"/><path d="M86 82l-14-8 8-14z"/>`,
-  volei: `<circle cx="50" cy="50" r="26" fill="none" stroke="currentColor" stroke-width="6"/><path d="M50 24c10 10 10 42 0 52M28 34c12 6 32 6 44 0M28 66c12-6 32-6 44 0" fill="none" stroke="currentColor" stroke-width="5"/>`,
-  basquete: `<circle cx="50" cy="50" r="26" fill="none" stroke="currentColor" stroke-width="6"/><path d="M50 24v52M24 50h52M31 31c9 12 29 12 38 0M31 69c9-12 29-12 38 0" fill="none" stroke="currentColor" stroke-width="5"/>`
-};
-
-function fmtDatePt(dateStr){
-  const d = new Date(dateStr + 'T12:00:00');
-  const f = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
-  const s = f.format(d);
-  return s.charAt(0).toUpperCase() + s.slice(1);
-}
-
-function ticketNumber(id){
-  const rand = Math.floor(1000 + Math.random()*9000);
-  return id.slice(0,2).toUpperCase() + '-2026-' + rand;
-}
-
-const scheduleEl = document.getElementById('schedule');
-
-SPORTS.forEach((sport, i) => {
-  const row = document.createElement('div');
-  row.className = 'row' + (sport.available ? ' available' : '');
-  const num = String(i+1).padStart(2,'0');
-
-  row.innerHTML = `
-    <div class="num">${num}</div>
-    <div class="badge"><svg viewBox="0 0 100 100">${ICONS[sport.icon]}</svg></div>
-    <div class="info">
-      <div class="name">${sport.name}</div>
-      <div class="note">${sport.available ? sport.place + ' · ' + sport.time : 'Data e local a confirmar'}</div>
-    </div>
-    <div class="pill ${sport.available ? 'on' : 'off'}">${sport.available ? 'Disponível' : 'Em breve'}</div>
-    <button class="cta ${sport.available ? '' : 'ghost'}" data-id="${sport.id}">
-      ${sport.available ? 'Retirar seu ingresso' : 'Mais informações'}
-    </button>
-  `;
-
-  if(!sport.available){
-    const msg = document.createElement('div');
-    msg.className = 'soon-msg';
-    msg.textContent = 'Mais informações em breve — assim que a data, horário e local forem fechados, o ingresso desta modalidade abre aqui.';
-    row.appendChild(msg);
-
-    row.querySelector('button').addEventListener('click', () => {
-      msg.classList.toggle('show');
-    });
-  } else {
-    const booking = document.createElement('div');
-    booking.className = 'booking';
-    booking.innerHTML = `
-      <h3>${sport.name}</h3>
-      <div class="loc">${sport.place} — ${sport.address}<br>Horário: ${sport.time}</div>
-
-      <div class="dress">
-        <div class="dress-title">Dress code — ${sport.name}</div>
-        <ul>${sport.dressCode.map(d => `<li>${d}</li>`).join('')}</ul>
+  <div class="main-wrapper">
+    <div class="header-section">
+      <h1 class="main-title">
+        nossa <span class="highlight">agenda</span><br>de esportes
+      </h1>
+      <div class="subtitle">
+        <span>✨</span> <i>um esporte por semana para se movimentar</i> <span>✨</span>
       </div>
+    </div>
 
-      <button class="cta" data-action="issue">Emitir ingresso</button>
-    `;
-    row.appendChild(booking);
+    <div class="sports-grid" id="sportsList"></div>
+    <div class="footer-message">
+      os ingressos são gerados com carinho • aproveitem cada momento
+    </div>
+  </div>
 
-    const ticketSlot = document.createElement('div');
-    ticketSlot.className = 'ticket-slot';
-    row.appendChild(ticketSlot);
+  <!-- Modal Ingresso -->
+  <div class="modal-overlay" id="ticketModal">
+    <div class="ticket-card">
+      <button class="close-ticket" id="closeModalBtn">✕</button>
+      <div class="ticket-header">
+        <span class="event-name" id="ticketEventName">🥋 jiu-jitsu</span>
+        <span style="font-size:0.9rem; color:#5b84a8;">ingresso oficial</span>
+      </div>
+      <div class="ticket-detail" id="ticketDetails"></div>
+      <div class="dresscode-box" id="dressCodeBox"></div>
+      <div style="margin-top:1.3rem; text-align:right; font-size:0.75rem; color:#6d8eae; font-weight:300;">
+        válido para a data indicada · apresente no local
+      </div>
+    </div>
+  </div>
 
-    const openBtn = row.querySelector('button[data-id]');
-    openBtn.addEventListener('click', () => {
-      booking.classList.toggle('show');
-    });
+  <script>
+    (function() {
+      // ----- DADOS DOS ESPORTES (DATAS CORRIGIDAS) -----
+      const sportsData = [
+        {
+          name: "pilates",
+          available: true,
+          date: "terça-feira, 21 de julho de 2026",
+          time: "20:00",
+          location: "A confirmar",
+          address: "",
+          dressCode: ""
+        },
+        {
+          name: "beach tennis",
+          available: true,
+          date: "segunda-feira, 20 de julho de 2026",
+          time: "19:00",
+          location: "A confirmar",
+          address: "",
+          dressCode: ""
+        },
+        {
+          name: "jiu-jitsu",
+          available: true,
+          date: "quarta-feira, 22 de julho de 2026",
+          time: "20:00",
+          location: "Gb Piedade",
+          address: "Av. Bernardo Vieira de Melo, 3500 - Piedade, Jaboatão dos Guararapes - PE, 54420-010",
+          dressCode: `Kimono fornecido no local<br>Por baixo: top esportivo/camiseta justa e shorts justos<br>Sem bijuterias (brincos, anéis, relógios)<br>Unhas cortadas<br>Cabelo preso<br>Tênis ou chinelo até o tatame (descalço só em cima dele)`
+        },
+        { name: "boxe", available: false },
+        { name: "skate", available: false },
+        { name: "patinação no gelo", available: false },
+        { name: "canoagem", available: false },
+        { name: "vôlei", available: false },
+        { name: "basquete", available: false }
+      ];
 
-    booking.querySelector('button[data-action="issue"]').addEventListener('click', () => {
-      const niceDate = fmtDatePt(FIXED_DATE);
-      const code = ticketNumber(sport.id);
+      const sportsContainer = document.getElementById('sportsList');
+      const modal = document.getElementById('ticketModal');
+      const closeBtn = document.getElementById('closeModalBtn');
+      const ticketEventName = document.getElementById('ticketEventName');
+      const ticketDetailsEl = document.getElementById('ticketDetails');
+      const dressCodeEl = document.getElementById('dressCodeBox');
 
-      ticketSlot.innerHTML = `
-        <div class="ticket">
-          <div class="ticket-main">
-            <div class="stamp">Confirmado</div>
-            <div class="t-eyebrow">Ingresso · Temporada a Dois</div>
-            <div class="t-title">${sport.name}</div>
-            <div class="t-grid">
-              <div class="t-item"><span>Data</span><b>${niceDate}</b></div>
-              <div class="t-item"><span>Horário</span><b>${sport.time}</b></div>
-              <div class="t-item full"><span>Local</span><b>${sport.place}</b></div>
-              <div class="t-item full"><span>Endereço</span><b>${sport.address}</b></div>
+      function renderSports() {
+        if (!sportsContainer) return;
+        sportsContainer.innerHTML = '';
+
+        sportsData.forEach(sport => {
+          const card = document.createElement('div');
+          card.className = 'sport-card';
+
+          const displayName = sport.name.charAt(0).toUpperCase() + sport.name.slice(1);
+
+          const infoDiv = document.createElement('div');
+          infoDiv.className = 'sport-info';
+          infoDiv.innerHTML = `
+            <span class="sport-name">${displayName}</span>
+            <span class="status-badge">${sport.available ? 'disponível' : 'em breve'}</span>
+          `;
+
+          const btn = document.createElement('button');
+          btn.className = `btn-ticket ${!sport.available ? 'disabled' : ''}`;
+
+          if (sport.available) {
+            btn.innerHTML = `🎟️ retire seu ingresso`;
+            btn.disabled = false;
+            btn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              openTicketForSport(sport);
+            });
+          } else {
+            btn.innerHTML = `⏳ mais informações em breve`;
+            btn.disabled = true;
+          }
+
+          card.appendChild(infoDiv);
+          card.appendChild(btn);
+          sportsContainer.appendChild(card);
+        });
+      }
+
+      function openTicketForSport(sport) {
+        if (!sport || !sport.available) return;
+
+        // Nome do evento no cabeçalho
+        const displayName = sport.name.charAt(0).toUpperCase() + sport.name.slice(1);
+        if (ticketEventName) {
+          ticketEventName.textContent = 
+            (sport.name === 'jiu-jitsu' ? '🥋 ' : 
+             sport.name === 'beach tennis' ? '🎾 ' : 
+             sport.name === 'pilates' ? '🧘 ' : '') + displayName;
+        }
+
+        // Monta detalhes do ingresso
+        let detailsHtml = `
+          <div class="detail-row">
+            <span class="detail-label">📅 data</span>
+            <span class="detail-value">${sport.date}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">🕒 hora</span>
+            <span class="detail-value">${sport.time}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">📍 local</span>
+            <span class="detail-value">${sport.location || 'A confirmar'}</span>
+          </div>
+        `;
+
+        // Endereço só aparece se existir
+        if (sport.address && sport.address.trim() !== '') {
+          detailsHtml += `
+            <div class="detail-row" style="align-items:flex-start;">
+              <span class="detail-label">🏠 endereço</span>
+              <span class="detail-value" style="line-height:1.5;">${sport.address}</span>
             </div>
-            <div class="t-number">Nº ${code}</div>
-          </div>
-          <div class="ticket-stub">
-            <div class="stub-label">Admit two</div>
-            <div class="barcode"></div>
-            <div class="stub-code">${code}</div>
-          </div>
-        </div>
-        <div class="ticket-actions">
-          <button class="cta ghost" data-action="print">Imprimir ingresso</button>
-        </div>
-      `;
-      ticketSlot.classList.add('show');
-      
-      ticketSlot.querySelector('button[data-action="print"]').addEventListener('click', function() {
-        window.print();
+          `;
+        }
+
+        if (ticketDetailsEl) ticketDetailsEl.innerHTML = detailsHtml;
+
+        // Dress code (exibe apenas se houver conteúdo)
+        if (dressCodeEl) {
+          if (sport.dressCode && sport.dressCode.trim() !== '') {
+            dressCodeEl.innerHTML = `<strong>👘 Dress code — ${displayName}:</strong> ${sport.dressCode}`;
+            dressCodeEl.classList.add('visible');
+          } else {
+            dressCodeEl.innerHTML = '';
+            dressCodeEl.classList.remove('visible');
+          }
+        }
+
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeModal() {
+        modal.classList.remove('active');
+        document.body.style.overflow = '';
+      }
+
+      if (closeBtn) closeBtn.addEventListener('click', closeModal);
+
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
       });
-      
-      ticketSlot.scrollIntoView({behavior:'smooth', block:'nearest'});
-    });
-  }
 
-  scheduleEl.appendChild(row);
-});
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal.classList.contains('active')) {
+          closeModal();
+        }
+      });
 
-document.getElementById('clockYear').textContent = 'Temporada ' + new Date().getFullYear();
-</script>
-
+      renderSports();
+    })();
+  </script>
 </body>
 </html>
