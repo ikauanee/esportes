@@ -397,7 +397,7 @@
     </div>
   </div>
 
-  <!-- Modal Ingresso -->
+  <!-- Modal Ingresso (agora com id no nome do evento) -->
   <div class="modal-overlay" id="ticketModal">
     <div class="ticket-card">
       <button class="close-ticket" id="closeModalBtn">✕</button>
@@ -415,7 +415,7 @@
 
   <script>
     (function() {
-      // ---- Lista de esportes com as datas corretas ----
+      // ---- ÚNICA ALTERAÇÃO: dados reais com as três datas ----
       const sports = [
         { 
           name: "beach tennis", 
@@ -500,12 +500,11 @@
       function openTicketForSport(sport) {
         if (!sport || !sport.available) return;
 
-        // Atualiza o nome no cabeçalho do modal
+        // Atualiza o nome do evento no modal
         if (eventNameDisplay) {
           eventNameDisplay.textContent = sport.name;
         }
 
-        // Monta os detalhes do ingresso
         let detailsHtml = `
           <div class="detail-row">
             <span class="detail-label">📅 data</span>
@@ -521,7 +520,6 @@
           </div>
         `;
 
-        // Só mostra endereço se existir
         if (sport.address && sport.address.trim() !== '') {
           detailsHtml += `
             <div class="detail-row" style="align-items:flex-start;">
@@ -533,7 +531,6 @@
 
         if (ticketDetailsEl) ticketDetailsEl.innerHTML = detailsHtml;
 
-        // Dress code: aparece só se tiver conteúdo
         if (dressCodeEl) {
           if (sport.dressCode && sport.dressCode.trim() !== '') {
             dressCodeEl.innerHTML = `<strong>👘 Dress code — ${sport.name}:</strong> ${sport.dressCode}`;
