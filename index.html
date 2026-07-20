@@ -181,21 +181,6 @@
   }
   .booking .loc{ color: var(--muted); font-size: 13px; margin-bottom:18px; line-height:1.5; }
 
-  .field{ margin-bottom: 18px; }
-  .field label{
-    display:block; font-family:'Space Mono'; font-size:11px; letter-spacing:.08em;
-    text-transform:uppercase; color: var(--gold); margin-bottom:8px;
-  }
-  .field input[type="date"]{
-    width:100%; max-width:260px;
-    background: var(--bg);
-    border: 1px solid var(--line-strong);
-    color: var(--text);
-    padding: 10px 12px;
-    border-radius: 8px;
-    font-family:'Inter'; font-size:14px;
-  }
-
   .dress{
     background: rgba(255,255,255,0.03);
     border-left: 3px solid var(--gold);
@@ -381,8 +366,8 @@
     <p class="sub">Nosso combinado: <b>pelo menos uma modalidade nova por semana, a dois.</b> Abaixo está o calendário completo da temporada — conforme cada data for fechada, o ingresso libera aqui.</p>
     <div class="season-meta">
       <div>Modalidades <span id="totalCount">09</span></div>
-      <div>Confirmadas <span id="confirmedCount">01</span></div>
-      <div>Em aberto <span id="soonCount">08</span></div>
+      <div>Confirmadas <span id="confirmedCount">03</span></div>
+      <div>Em aberto <span id="soonCount">06</span></div>
     </div>
   </header>
 
@@ -396,26 +381,48 @@
 </div>
 
 <script>
+const FIXED_DATE = '2026-07-17';
+
 const SPORTS = [
   {
     id: 'pilates',
     name: 'Pilates',
     icon: 'pilates',
-    available: false
+    available: true,
+    time: '20:00 às 21:00',
+    place: 'Studio Pilates Bárbara Accioly',
+    address: 'Av. Bernardo Vieira de Melo, 2552 - Piedade, Jaboatão dos Guararapes - PE, 54420-010',
+    dressCode: [
+      'Roupa confortável e flexível (leggings, top, camiseta)',
+      'Meias de pilates (antiderrapantes) ou descalço',
+      'Cabelo preso para maior conforto',
+      'Evitar bijuterias e acessórios',
+      'Levar garrafa de água'
+    ]
   },
   {
     id: 'beach-tenis',
     name: 'Beach Tênis',
     icon: 'beach-tenis',
-    available: false
+    available: true,
+    time: '19:00 às 20:00',
+    place: 'Arena Zure',
+    address: 'Rua Coronel Waldemar Basgal, 153 - Piedade, Jaboatão dos Guararapes - PE, 54400-170',
+    dressCode: [
+      'Traje esportivo confortável',
+      'Tênis específico para quadra de areia ou tênis de corrida',
+      'Roupas leves e respiráveis',
+      'Protetor solar',
+      'Garrafa de água'
+    ]
   },
   {
     id: 'jiujitsu',
     name: 'Jiu-Jitsu',
     icon: 'jiujitsu',
     available: true,
-    time: '19:00 às 20:00',
-    place: 'Gb Piedade',
+    time: '20:00 às 22:00',
+    place: 'Gracie Barra Piedade',
     address: 'Av. Bernardo Vieira de Melo, 3500 - Piedade, Jaboatão dos Guararapes - PE, 54420-010',
     dressCode: [
       'Kimono fornecido no local',
@@ -483,16 +490,6 @@ function fmtDatePt(dateStr){
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
-function defaultNextDate(){
-  const d = new Date();
-  d.setDate(d.getDate() + 3);
-  return d.toISOString().slice(0,10);
-}
-
-function todayISO(){
-  return new Date().toISOString().slice(0,10);
-}
-
 function ticketNumber(id){
   const rand = Math.floor(1000 + Math.random()*9000);
   return id.slice(0,2).toUpperCase() + '-2026-' + rand;
@@ -534,11 +531,6 @@ SPORTS.forEach((sport, i) => {
       <h3>${sport.name}</h3>
       <div class="loc">${sport.place} — ${sport.address}<br>Horário: ${sport.time}</div>
 
-      <div class="field">
-        <label>Escolha a data da aula</label>
-        <input type="date" min="${todayISO()}" value="2026-07-17">
-      </div>
-
       <div class="dress">
         <div class="dress-title">Dress code — ${sport.name}</div>
         <ul>${sport.dressCode.map(d => `<li>${d}</li>`).join('')}</ul>
@@ -558,9 +550,7 @@ SPORTS.forEach((sport, i) => {
     });
 
     booking.querySelector('button[data-action="issue"]').addEventListener('click', () => {
-      const dateVal = booking.querySelector('input[type="date"]').value;
-      if(!dateVal) return;
-      const niceDate = fmtDatePt(dateVal);
+      const niceDate = fmtDatePt(FIXED_DATE);
       const code = ticketNumber(sport.id);
 
       ticketSlot.innerHTML = `
@@ -589,7 +579,6 @@ SPORTS.forEach((sport, i) => {
       `;
       ticketSlot.classList.add('show');
       
-      // Função de impressão melhorada
       ticketSlot.querySelector('button[data-action="print"]').addEventListener('click', function() {
         window.print();
       });
